@@ -1,3 +1,9 @@
+try:
+    from gevent import monkey
+    monkey.patch_all()
+except ImportError:
+    pass
+
 import os
 import sqlite3
 import uuid
@@ -6,6 +12,7 @@ import base64
 import requests
 import time
 import re
+import sys
 from flask import Flask, request, jsonify, render_template, session, redirect, url_for, flash
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_cors import CORS
@@ -17,9 +24,12 @@ load_dotenv()
 
 # --- Logging Setup ---
 logging.basicConfig(
-    filename='server.log',
     level=logging.DEBUG,
-    format='%(asctime)s %(levelname)s %(name)s %(threadName)s : %(message)s'
+    format='%(asctime)s %(levelname)s %(name)s %(threadName)s : %(message)s',
+    handlers=[
+        logging.StreamHandler(sys.stdout),
+        logging.FileHandler('server.log', mode='a')
+    ]
 )
 
 # --- App Setup ---
@@ -32,6 +42,9 @@ socketio = SocketIO(app, cors_allowed_origins="*")
 DATABASE = 'database.db'
 UPLOAD_FOLDER = 'static/uploads'
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+
+# Ensure upload directory exists at app startup
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
 # --- Database Initialization ---
 def init_db():
@@ -449,12 +462,10 @@ def get_logs():
     except FileNotFoundError:
         return jsonify("Log file not found."), 404
 
+# Initialize database tables and folders on application startup
+init_db()
+
 if __name__ == '__main__':
-    if not os.path.exists(app.config['UPLOAD_FOLDER']):
-        os.makedirs(app.config['UPLOAD_FOLDER'])
-    
-    init_db() 
-    
     app.logger.info("Starting Flask server with SocketIO...")
     port = int(os.getenv('PORT', 5000))
     debug_mode = os.getenv('FLASK_DEBUG', 'True').lower() in ('true', '1')
