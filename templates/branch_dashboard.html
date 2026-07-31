@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Police Department Dashboard</title>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* Basic Reset and Font */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7fa;
+            overflow-x: hidden;
+        }
+
+        /* Main Layout Container */
+        .dashboard-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 260px;
+            background-color: #343a40;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            transition: width 0.3s ease;
+            position: fixed;
+            height: 100%;
+            z-index: 1000;
+        }
+
+        .sidebar.collapsed {
+            width: 0;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            text-align: left;
+        }
+
+        .sidebar-header h1 {
+            margin: 0;
+            font-size: 2.2em;
+            font-weight: 600;
+        }
+        
+        .sidebar-image {
+            width: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-image img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 3px solid #495057;
+            object-fit: cover;
+        }
+
+        /* Navigation Menu */
+        .sidebar-nav {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .sidebar-nav li a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: #adb5bd;
+            text-decoration: none;
+            transition: background-color 0.2s, color 0.2s;
+            font-size: 1.1em;
+            cursor: pointer;
+        }
+
+        .sidebar-nav li.active a, .sidebar-nav li a:hover {
+            background-color: #495057;
+            color: #ffffff;
+        }
+
+        .sidebar-nav li a i {
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Styling */
+        .main-content {
+            flex-grow: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.collapsed {
+            margin-left: 0;
+        }
+
+        .header {
+            background-color: #ffffff;
+            padding: 15px 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .menu-toggle {
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #343a40;
+        }
+
+        .content-area {
+            padding: 30px;
+            flex-grow: 1;
+            display: block; 
+            overflow-y: auto;
+        }
+        
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        
+        #dashboard-content .welcome-image {
+            width: 100%;
+            max-width: 800px;
+            display: block;
+            margin: 40px auto;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        
+        /* --- STYLES FOR FORMS --- */
+        .form-container {
+            background-color: #ffffff;
+            padding: 30px 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: auto;
+        }
+        
+        .form-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #343a40;
+            font-weight: 600;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 5px;
+        }
+        
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 1em;
+            box-sizing: border-box;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .form-actions {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .form-actions button {
+            width: 200px;
+            padding: 12px;
+            border: none;
+            background-color: #0d6efd;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        
+        .form-actions button:hover {
+            background-color: #0b5ed7;
+        }
+
+        /* --- STYLES FOR THE TABLES --- */
+        .table-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        .table-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #343a40;
+            font-weight: 600;
+        }
+
+        .styled-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+            min-width: 1000px;
+        }
+
+        .styled-table thead tr {
+            background-color: #f8f9fa;
+            color: #495057;
+            text-align: left;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .styled-table th, .styled-table td {
+            padding: 12px 15px;
+            vertical-align: middle;
+        }
+
+        .styled-table tbody tr {
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .styled-table tbody tr:hover {
+            background-color: #f1f3f5;
+        }
+        
+        .action-delete {
+            color: #dc3545;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .styled-table .table-photo {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+
+        /* --- STYLES FOR POPUP & IMAGE MODAL --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            text-align: center;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        .modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+        .modal-content .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.8em;
+            cursor: pointer;
+            color: #aaa;
+        }
+        #popup-modal .modal-content { min-width: 300px; }
+        #popup-message { font-size: 1.2em; font-weight: 500; margin: 20px; }
+        #popup-message.success { color: #198754; }
+        #popup-message.error { color: #dc3545; }
+
+        #image-viewer-modal .modal-content { max-width: 90vw; width: 1000px; }
+        #image-viewer-modal h3 { margin-top: 0; margin-bottom: 25px; color: #343a40; }
+        .image-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; }
+        .image-grid-item { text-align: center; }
+        .image-grid-item img { width: 100%; height: 180px; object-fit: cover; border-radius: 8px; border: 2px solid #dee2e6; margin-bottom: 10px; }
+        .image-grid-item p { font-weight: 600; color: #495057; }
+        
+        .btn-sm { padding: 5px 10px; font-size: 0.8em; border-radius: 3px; text-decoration: none; color: #fff; margin-left: 5px; border: none; cursor: pointer; }
+        .btn-view { background-color: #0d6efd; }
+        .btn-generate { background-color: #198754; }
+        .btn-generate:disabled { background-color: #6c757d; cursor: not-allowed; }
+        
+        #log-viewer { background-color: #212529; color: #dee2e6; padding: 20px; border-radius: 5px; white-space: pre-wrap; word-wrap: break-word; font-family: 'Courier New', Courier, monospace; font-size: 0.9em; max-height: 60vh; overflow-y: auto; }
+
+        /* --- NEW: Dropdown Button for Generation --- */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #f9f9f9;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 5px;
+            bottom: 100%; /* Position above the button */
+            margin-bottom: 5px;
+        }
+        .dropdown-content a {
+            color: black;
+            padding: 10px 14px;
+            text-decoration: none;
+            display: block;
+            font-size: 0.9em;
+            text-align: left;
+        }
+        .dropdown-content a:hover { background-color: #f1f1f1; }
+        .dropdown:hover .dropdown-content { display: block; }
+        .dropdown:hover .btn-generate { background-color: #146c43; }
+
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1>Police<br>Department</h1>
+            </div>
+            <div class="sidebar-image">
+                <img src="{{ url_for('static', filename='policelogo.jpg') }}" alt="Police Department Logo">
+            </div>
+            <ul class="sidebar-nav">
+                <li class="active" data-target="dashboard-content"><a><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li data-target="add-missing-content"><a><i class="fas fa-user-plus"></i> Add Missing People</a></li>
+                <li data-target="add-criminal-content"><a><i class="fas fa-user-secret"></i> Add Criminal Details</a></li>
+                <li data-target="view-missing-content"><a><i class="fas fa-user-slash"></i> View Missing People</a></li>
+                <li data-target="view-criminal-content"><a><i class="fas fa-user-shield"></i> View Criminal Details</a></li>
+                <li data-target="view-logs-content"><a><i class="fas fa-clipboard-list"></i> View Server Logs</a></li>
+                <li data-target="view-detected-content"><a><i class="fas fa-camera"></i> Detected Persons</a></li>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content" id="main-content">
+            <header class="header">
+                <i class="fas fa-bars menu-toggle" id="menu-toggle"></i>
+                <div class="user-info">
+                    <span>Welcome, {{ session.username }}</span>
+                </div>
+            </header>
+            <section class="content-area">
+                
+                <div id="dashboard-content" class="content-section active">
+                    <img src="https://placehold.co/800x400/000000/FFFFFF?text=Welcome" alt="Welcome Sign" class="welcome-image">
+                </div>
+
+                <div id="add-missing-content" class="content-section">
+                    <div class="form-container">
+                        <h2>Add Missing Person Details</h2>
+                        <form class="form-grid" id="addMissingPersonForm" enctype="multipart/form-data">
+                            <!-- All form fields -->
+                            <div class="form-group"><label>First Name</label><input type="text" name="first_name" required></div>
+                            <div class="form-group"><label>Last Name</label><input type="text" name="last_name" required></div>
+                            <div class="form-group"><label>Father's Full Name</label><input type="text" name="father_name"></div>
+                            <div class="form-group"><label>Mother's Full Name</label><input type="text" name="mother_name"></div>
+                            <div class="form-group"><label>Relative's Full Name</label><input type="text" name="relative_name"></div>
+                            <div class="form-group"><label>Age</label><input type="number" name="age"></div>
+                            <div class="form-group"><label>Gender</label><select name="gender"><option selected disabled>Select</option><option>Male</option><option>Female</option></select></div>
+                            <div class="form-group"><label>Blood Group</label><input type="text" name="blood_group"></div>
+                            <div class="form-group"><label>Height (cm)</label><input type="text" name="height"></div>
+                            <div class="form-group"><label>Weight (kg)</label><input type="text" name="weight"></div>
+                            <div class="form-group"><label>Eye Colour</label><input type="text" name="eye_colour"></div>
+                            <div class="form-group"><label>Hair Colour</label><input type="text" name="hair_colour"></div>
+                            <div class="form-group"><label>Birth Mark</label><input type="text" name="birth_mark"></div>
+                            <div class="form-group"><label>Phone Number</label><input type="tel" name="phone_number"></div>
+                            <div class="form-group"><label>Nationality</label><input type="text" name="nationality"></div>
+                            <div class="form-group"><label>Occupation</label><input type="text" name="occupation"></div>
+                            <div class="form-group full-width"><label>Address</label><textarea name="address" rows="3"></textarea></div>
+                            <div class="form-group"><label>City</label><input type="text" name="city"></div>
+                            <div class="form-group"><label>State</label><input type="text" name="state"></div>
+                            <div class="form-group"><label>Last Seen Location</label><input type="text" name="last_seen"></div>
+                            <div class="form-group"><label>Date of Missing</label><input type="date" name="date_missing"></div>
+                            <div class="form-group"><label>Upload Photo</label><input type="file" name="photo"></div>
+                            <div class="form-group"><label>Upload ID Proof</label><input type="file" name="id_proof"></div>
+                            <div class="form-actions"><button type="submit">Add Missing Person</button></div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="add-criminal-content" class="content-section">
+                     <div class="form-container">
+                        <h2>Add Criminal Person Details</h2>
+                        <form class="form-grid" id="addCriminalForm" enctype="multipart/form-data">
+                            <!-- All form fields -->
+                            <div class="form-group"><label>First Name</label><input type="text" name="first_name" required></div>
+                            <div class="form-group"><label>Last Name</label><input type="text" name="last_name" required></div>
+                            <div class="form-group"><label>Age</label><input type="number" name="age"></div>
+                            <div class="form-group"><label>Gender</label><select name="gender"><option selected disabled>Select</option><option>Male</option><option>Female</option></select></div>
+                            <div class="form-group"><label>Nationality</label><input type="text" name="nationality"></div>
+                            <div class="form-group"><label>Crime Level</label><select name="crime_level"><option selected disabled>Select</Foption><option>Medium</option><option>Serious</option></select></div>
+                            <div class="form-group full-width"><label>Criminal Photo</label><input type="file" name="photo"></div>
+                            <div class="form-actions"><button type="submit">Add Criminal Record</button></div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="view-missing-content" class="content-section">
+                    <div class="table-container">
+                        <h2>View Missing People's Details</h2>
+                        <table class="styled-table">
+                            <thead>
+                                <tr>
+                                    <th>Photo</th><th>Name</th><th>Age</th><th>Gender</th>
+                                    <th>Last Seen</th><th>AI Actions</th><th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="missing-persons-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="view-criminal-content" class="content-section">
+                     <div class="table-container">
+                        <h2>View Criminal Details</h2>
+                        <table class="styled-table">
+                            <thead>
+                                <tr>
+                                    <th>Photo</th><th>Name</th><th>Age</th>
+                                    <th>Gender</th><th>Nationality</th><th>Crime Level</th><th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="criminals-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div id="view-logs-content" class="content-section">
+                    <div class="table-container">
+                        <h2>View Server Logs</h2>
+                        <pre id="log-viewer">Loading logs...</pre>
+                    </div>
+                </div>
+
+                <div id="view-detected-content" class="content-section">
+                    <div class="table-container">
+                        <h2>Live Detected Persons</h2>
+                        <table class="styled-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Location</th>
+                                    <th>Time</th>
+                                    <th>Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody id="live-detection-table">
+                                <!-- Data will be populated here via WebSocket -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="popup-modal" class="modal-overlay">
+        <div class="modal-content"><span class="close-btn">&times;</span><p id="popup-message"></p></div>
+    </div>
+    <div id="image-viewer-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3 id="image-viewer-title">Image Variations</h3>
+            <div class="image-grid" id="image-viewer-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const baseUrl = 'http://127.0.0.1:5000';
+            let missingPersonsData = [];
+
+            const navLinks = document.querySelectorAll('.sidebar-nav li');
+            const contentSections = document.querySelectorAll('.content-section');
+            const addMissingPersonForm = document.getElementById('addMissingPersonForm');
+            const missingPersonsTableBody = document.getElementById('missing-persons-table-body');
+            const addCriminalForm = document.getElementById('addCriminalForm');
+            const criminalsTableBody = document.getElementById('criminals-table-body');
+            const logViewer = document.getElementById('log-viewer');
+            const imageViewerModal = document.getElementById('image-viewer-modal');
+            const popupModal = document.getElementById('popup-modal');
+            const popupMessage = document.getElementById('popup-message');
+            
+            function showPopup(message, type = 'success') {
+                popupMessage.textContent = message;
+                popupMessage.className = type;
+                popupModal.classList.add('show');
+            }
+            
+            document.querySelectorAll('.modal-overlay').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target.matches('.close-btn') || e.target === modal) {
+                        modal.classList.remove('show');
+                    }
+                });
+            });
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(event) {
+                    if (this.querySelector('a').href.includes('logout')) return;
+                    event.preventDefault();
+                    const targetId = this.dataset.target;
+                    if (!targetId) return;
+
+                    navLinks.forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+                    contentSections.forEach(s => s.classList.toggle('active', s.id === targetId));
+
+                    if (targetId === 'view-missing-content') fetchAndDisplayMissingPersons();
+                    if (targetId === 'view-criminal-content') fetchAndDisplayCriminals();
+                    if (targetId === 'view-logs-content') fetchAndDisplayLogs();
+                    if (targetId === 'view-detected-content') fetchAndDisplayDetections();
+                });
+            });
+            
+            async function fetchData(endpoint) {
+                try {
+                    const response = await fetch(`${baseUrl}/api/${endpoint}`, { mode: 'cors' });
+                    if (!response.ok) throw new Error(`Network error: ${response.statusText}`);
+                    return await response.json();
+                } catch (error) {
+                    console.error(`Fetch error for ${endpoint}:`, error);
+                    showPopup(`Could not load data for ${endpoint}. Is the server running?`, 'error');
+                    return [];
+                }
+            }
+
+            async function fetchAndDisplayMissingPersons() {
+                missingPersonsData = await fetchData('missing_persons');
+                missingPersonsTableBody.innerHTML = '';
+                if (missingPersonsData.length === 0) {
+                    missingPersonsTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No records found.</td></tr>';
+                    return;
+                }
+                missingPersonsData.forEach(person => {
+                    const photoSrc = person.photo ? `/static/${person.photo}` : 'https://placehold.co/50x50/eee/333?text=N/A';
+                    
+                    // Check which slots are full
+                    const allSlotsFull = person.generated_photo_1 && person.generated_photo_2 && person.generated_photo_3 && person.generated_photo_4;
+                    
+                    const aiActionsHtml = allSlotsFull ? 
+                        '<span style="color: #6c757d; font-size: 0.9em;">All slots full</span>' : 
+                        `
+                        <div class="dropdown">
+                            <button class="btn-sm btn-generate">Generate <i class="fas fa-caret-up"></i></button>
+                            <div class="dropdown-content">
+                                <a href="#" class="generate-link" data-id="${person.id}" data-prompt="Make this person look 2 years older, realistic photograph">+2 Years</a>
+                                <a href="#" class="generate-link" data-id="${person.id}" data-prompt="Make this person look 5 years older, realistic photograph">+5 Years</a>
+                                <a href="#" class="generate-link" data-id="${person.id}" data-prompt="A photograph of the same person with a light beard">Add Beard</a>
+                                <a href="#" class="generate-link" data-id="${person.id}" data-prompt="A photograph of the same person with shorter hair">Short Hair</a>
+                            </div>
+                        </div>
+                        `;
+
+                    const row = `
+                        <tr data-id="${person.id}">
+                            <td><img src="${photoSrc}" class="table-photo"></td>
+                            <td>${person.first_name || ''} ${person.last_name || ''}</td>
+                            <td>${person.age || 'N/A'}</td>
+                            <td>${person.gender || 'N/A'}</td>
+                            <td>${person.last_seen || 'N/A'}</td>
+                            <td>${aiActionsHtml}</td>
+                            <td>
+                                <button class="btn-sm btn-view view-images-btn" data-id="${person.id}">View</button>
+                                <a href="#" class="action-delete delete-btn" data-type="missing_person" data-id="${person.id}">Delete</a>
+                            </td>
+                        </tr>`;
+                    missingPersonsTableBody.insertAdjacentHTML('beforeend', row);
+                });
+            }
+
+            async function fetchAndDisplayCriminals() {
+                const criminals = await fetchData('criminals');
+                criminalsTableBody.innerHTML = '';
+                if(criminals.length === 0){
+                    criminalsTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No records found.</td></tr>';
+                    return;
+                }
+                criminals.forEach(criminal => {
+                    const photoSrc = criminal.photo ? `/static/${criminal.photo}` : 'https://placehold.co/50x50/eee/333?text=N/A';
+                    const row = `
+                        <tr data-id="${criminal.id}">
+                            <td><img src="${photoSrc}" class="table-photo"></td>
+                            <td>${criminal.first_name || ''} ${criminal.last_name || ''}</td>
+                            <td>${criminal.age || 'N/A'}</td>
+                            <td>${criminal.gender || 'N/A'}</td>
+                            <td>${criminal.nationality || 'N/A'}</td>
+                            <td>${criminal.crime_level || 'N/A'}</td>
+                            <td><a href="#" class="action-delete delete-btn" data-type="criminal" data-id="${criminal.id}">Delete</a></td>
+                        </tr>`;
+                    criminalsTableBody.insertAdjacentHTML('beforeend', row);
+                });
+            }
+
+            async function fetchAndDisplayLogs() {
+                logViewer.textContent = "Loading logs...";
+                const logs = await fetchData('logs');
+                logViewer.textContent = logs || "No logs found or error reading log file.";
+            }
+
+            async function fetchAndDisplayDetections() {
+                const detections = await fetchData('detections');
+                const tableBody = document.getElementById('live-detection-table');
+                tableBody.innerHTML = '';
+                detections.forEach(data => {
+                    const safeName = (data.name || 'Unknown').replace(/[^a-zA-Z0-9]/g, '_');
+                    const row = `
+                        <tr id="det-${safeName}">
+                            <td><strong>${data.name || 'Unknown'}</strong></td>
+                            <td>${data.location || 'Unknown Location'}</td>
+                            <td>${data.time || 'Unknown Time'}</td>
+                            <td style="color: red; font-weight: bold;">${data.confidence || ''}</td>
+                        </tr>
+                    `;
+                    tableBody.insertAdjacentHTML('beforeend', row);
+                });
+            }
+
+            addMissingPersonForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                try {
+                    const response = await fetch(`${baseUrl}/api/missing_persons`, { method: 'POST', mode: 'cors', body: formData });
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.message);
+                    showPopup('Missing person added successfully!', 'success');
+                    this.reset();
+                    document.querySelector('[data-target="view-missing-content"]').click();
+                } catch (error) { showPopup(`Error: ${error.message}`, 'error'); }
+            });
+            
+            addCriminalForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                try {
+                    const response = await fetch(`${baseUrl}/api/criminals`, { method: 'POST', mode: 'cors', body: formData });
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.message);
+                    showPopup('Criminal record added successfully!', 'success');
+                    this.reset();
+                    document.querySelector('[data-target="view-criminal-content"]').click();
+                } catch (error) { showPopup(`Error: ${error.message}`, 'error'); }
+            });
+
+            document.body.addEventListener('click', async function(event) {
+                const target = event.target;
+
+                // --- NEW: Handle single generation link click ---
+                if (target.classList.contains('generate-link')) {
+                    event.preventDefault();
+                    const personId = target.dataset.id;
+                    const promptText = target.dataset.prompt;
+                    
+                    // Find the main button to disable it
+                    const mainButton = target.closest('.dropdown').querySelector('.btn-generate');
+                    mainButton.disabled = true;
+                    mainButton.textContent = 'Generating...';
+
+                    try {
+                        const response = await fetch(`${baseUrl}/api/missing_persons/${personId}/generate`, { 
+                            method: 'POST', 
+                            mode: 'cors',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ prompt: promptText })
+                        });
+                        const result = await response.json();
+                        if (!response.ok) throw new Error(result.message);
+                        showPopup(result.message, 'success');
+                        fetchAndDisplayMissingPersons(); // Refresh the table
+                    } catch (error) {
+                        showPopup(`Generation Failed: ${error.message}`, 'error');
+                        mainButton.disabled = false;
+                        mainButton.innerHTML = 'Generate <i class="fas fa-caret-up"></i>';
+                    }
+                }
+
+                if (target.classList.contains('view-images-btn')) {
+                    const personId = target.dataset.id;
+                    const person = missingPersonsData.find(p => p.id == personId);
+                    if (!person) return;
+
+                    document.getElementById('image-viewer-title').textContent = `Images for ${person.first_name}`;
+                    const grid = document.getElementById('image-viewer-grid');
+                    grid.innerHTML = '';
+                    const images = [
+                        { title: 'Original', path: person.photo }, { title: 'Variation 1', path: person.generated_photo_1 },
+                        { title: 'Variation 2', path: person.generated_photo_2 }, { title: 'Variation 3', path: person.generated_photo_3 },
+                        { title: 'Variation 4', path: person.generated_photo_4 }
+                    ];
+                    images.forEach(img => {
+                        const src = img.path ? `/static/${img.path}` : 'https://placehold.co/180/eee/333?text=N/A';
+                        grid.innerHTML += `<div class="image-grid-item"><img src="${src}" alt="${img.title}"><p>${img.title}</p></div>`;
+                    });
+                    imageViewerModal.classList.add('show');
+                }
+
+                if (target.classList.contains('delete-btn')) {
+                    event.preventDefault();
+                    const id = target.dataset.id;
+                    const type = target.dataset.type;
+                    const endpoint = type === 'missing_person' ? 'missing_persons' : `${type}s`;
+
+                    if (confirm(`Are you sure you want to delete this ${type.replace('_', ' ')}?`)) {
+                        try {
+                            const response = await fetch(`${baseUrl}/api/${endpoint}/${id}`, { method: 'DELETE', mode: 'cors' });
+                            const result = await response.json();
+                            if (!response.ok) throw new Error(result.message);
+                            showPopup(result.message, 'success');
+                            target.closest('tr').remove();
+                        } catch (error) { showPopup(`Error: ${error.message}`, 'error'); }
+                    }
+                }
+            });
+        });
+    </script>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+    const socket = io();
+    
+    socket.on('new_detection', function(data) {
+        const tableBody = document.getElementById('live-detection-table');
+        
+        if(tableBody) {
+            const safeName = data.name.replace(/[^a-zA-Z0-9]/g, '_');
+            const existingRow = document.getElementById(`det-${safeName}`);
+            
+            if (existingRow) {
+                // Update existing row
+                const cells = existingRow.querySelectorAll('td');
+                cells[1].textContent = data.location;
+                cells[2].textContent = data.time;
+                cells[3].textContent = data.confidence;
+            } else {
+                // Creates a new row 
+                const newRow = `
+                    <tr id="det-${safeName}">
+                        <td><strong>${data.name}</strong></td>
+                        <td>${data.location}</td>
+                        <td>${data.time}</td>
+                        <td style="color: red; font-weight: bold;">${data.confidence}</td>
+                    </tr>
+                `;
+                tableBody.insertAdjacentHTML('afterbegin', newRow);
+            }
+        }
+    });
+</script>
+
+</body>
+</html> 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

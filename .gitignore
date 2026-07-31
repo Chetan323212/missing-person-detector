@@ -1,0 +1,28 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+venv/
+env/
+ENV/
+node_modules/
+
+# Sensitive & Environment configuration
+.env
+api.txt
+COLAB_URL.txt
+
+# Database and logs
+database.db
+*.log
+server.log
+
+# Uploaded media files
+static/uploads/*
+!static/uploads/.gitkeep
+
+# OS specific files
+.DS_Store
+Thumbs.db
